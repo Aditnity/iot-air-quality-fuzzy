@@ -1,0 +1,429 @@
+[
+  {
+    "id": "tab1",
+    "type": "tab",
+    "label": "Peringatan Dini"
+  },
+  {
+    "id": "brk",
+    "type": "mqtt-broker",
+    "name": "HiveMQ",
+    "broker": "broker.hivemq.com",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true
+  },
+  {
+    "id": "base",
+    "type": "ui-base",
+    "name": "Dashboard",
+    "path": "/dashboard"
+  },
+  {
+    "id": "thm",
+    "type": "ui-theme",
+    "name": "Tema",
+    "colors": {
+      "surface": "#ffffff",
+      "primary": "#0f6e8c",
+      "bgPage": "#eeeeee",
+      "groupBg": "#ffffff",
+      "groupOutline": "#cccccc"
+    },
+    "sizes": {
+      "pagePadding": "12px",
+      "groupGap": "12px",
+      "groupBorderRadius": "4px",
+      "widgetGap": "12px"
+    }
+  },
+  {
+    "id": "pg",
+    "type": "ui-page",
+    "name": "Monitoring",
+    "ui": "base",
+    "path": "/monitoring",
+    "icon": "home",
+    "layout": "grid",
+    "theme": "thm",
+    "order": 1,
+    "visible": true,
+    "disabled": false
+  },
+  {
+    "id": "grp",
+    "type": "ui-group",
+    "name": "Kualitas Udara dan Kebocoran Gas",
+    "page": "pg",
+    "width": 12,
+    "height": 1,
+    "order": 1,
+    "showTitle": true,
+    "visible": true,
+    "disabled": false
+  },
+  {
+    "id": "in",
+    "type": "mqtt in",
+    "z": "tab1",
+    "x": 120,
+    "y": 200,
+    "name": "Data ESP32",
+    "topic": "peringatan-dini/kelompok1/data",
+    "qos": "0",
+    "datatype": "utf8",
+    "broker": "brk",
+    "inputs": 0,
+    "wires": [
+      [
+        "js"
+      ]
+    ]
+  },
+  {
+    "id": "js",
+    "type": "json",
+    "z": "tab1",
+    "x": 290,
+    "y": 200,
+    "name": "",
+    "property": "payload",
+    "action": "obj",
+    "pretty": false,
+    "wires": [
+      [
+        "fn"
+      ]
+    ]
+  },
+  {
+    "id": "fn",
+    "type": "function",
+    "z": "tab1",
+    "x": 450,
+    "y": 200,
+    "name": "Pisahkan data",
+    "func": "const d = msg.payload;\nconst bahayaBaru = d.status === \"BAHAYA\" && context.get(\"s\") !== \"BAHAYA\";\ncontext.set(\"s\", d.status);\nreturn [\n  { payload: d.udara },\n  { payload: d.suhu },\n  { payload: d.risiko },\n  { payload: d.status },\n  [ { topic: \"Udara\", payload: d.udara }, { topic: \"Suhu\", payload: d.suhu } ],\n  bahayaBaru ? { payload: \"BAHAYA! Periksa sumber gas/asap dan buka ventilasi.\" } : null,\n  { payload: d.lembap }\n];",
+    "outputs": 7,
+    "wires": [
+      [
+        "g1"
+      ],
+      [
+        "g2"
+      ],
+      [
+        "g3"
+      ],
+      [
+        "st"
+      ],
+      [
+        "ch"
+      ],
+      [
+        "nt"
+      ],
+      [
+        "g4"
+      ]
+    ]
+  },
+  {
+    "id": "g1",
+    "type": "ui-gauge",
+    "z": "tab1",
+    "x": 700,
+    "y": 80,
+    "name": "Udara (MQ-135)",
+    "group": "grp",
+    "order": 1,
+    "width": 3,
+    "height": 3,
+    "gtype": "gauge-34",
+    "gstyle": "needle",
+    "title": "Udara (MQ-135)",
+    "units": "%",
+    "prefix": "",
+    "suffix": "",
+    "min": 0,
+    "max": 100,
+    "segments": [
+      {
+        "from": "0",
+        "color": "#2e9e5b"
+      },
+      {
+        "from": "35",
+        "color": "#e6a700"
+      },
+      {
+        "from": "55",
+        "color": "#d93636"
+      }
+    ],
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "wires": []
+  },
+  {
+    "id": "g2",
+    "type": "ui-gauge",
+    "z": "tab1",
+    "x": 700,
+    "y": 140,
+    "name": "Suhu",
+    "group": "grp",
+    "order": 2,
+    "width": 3,
+    "height": 3,
+    "gtype": "gauge-34",
+    "gstyle": "needle",
+    "title": "Suhu",
+    "units": "\u00b0C",
+    "prefix": "",
+    "suffix": "",
+    "min": 0,
+    "max": 60,
+    "segments": [
+      {
+        "from": "0",
+        "color": "#2e9e5b"
+      },
+      {
+        "from": "32",
+        "color": "#e6a700"
+      },
+      {
+        "from": "36",
+        "color": "#d93636"
+      }
+    ],
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "wires": []
+  },
+  {
+    "id": "g3",
+    "type": "ui-gauge",
+    "z": "tab1",
+    "x": 700,
+    "y": 200,
+    "name": "Risiko Fuzzy",
+    "group": "grp",
+    "order": 3,
+    "width": 3,
+    "height": 3,
+    "gtype": "gauge-34",
+    "gstyle": "needle",
+    "title": "Risiko Fuzzy",
+    "units": "%",
+    "prefix": "",
+    "suffix": "",
+    "min": 0,
+    "max": 100,
+    "segments": [
+      {
+        "from": "0",
+        "color": "#2e9e5b"
+      },
+      {
+        "from": "35",
+        "color": "#e6a700"
+      },
+      {
+        "from": "70",
+        "color": "#d93636"
+      }
+    ],
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "wires": []
+  },
+  {
+    "id": "st",
+    "type": "ui-text",
+    "z": "tab1",
+    "x": 700,
+    "y": 260,
+    "name": "Status",
+    "group": "grp",
+    "order": 5,
+    "width": 12,
+    "height": 1,
+    "label": "Status",
+    "format": "{{msg.payload}}",
+    "layout": "row-spread",
+    "wires": []
+  },
+  {
+    "id": "ch",
+    "type": "ui-chart",
+    "z": "tab1",
+    "x": 700,
+    "y": 320,
+    "name": "Grafik",
+    "group": "grp",
+    "order": 6,
+    "width": 12,
+    "height": 6,
+    "label": "Riwayat Udara (%) dan Suhu (\u00b0C)",
+    "chartType": "line",
+    "category": "topic",
+    "categoryType": "msg",
+    "xAxisType": "time",
+    "xAxisProperty": "",
+    "xAxisPropertyType": "timestamp",
+    "xAxisFormat": "",
+    "xAxisFormatType": "auto",
+    "yAxisProperty": "payload",
+    "yAxisPropertyType": "msg",
+    "ymin": "0",
+    "ymax": "100",
+    "action": "append",
+    "pointShape": "circle",
+    "pointRadius": 3,
+    "showLegend": true,
+    "removeOlder": "10",
+    "removeOlderUnit": "60",
+    "removeOlderPoints": "",
+    "colors": [
+      "#d93636",
+      "#0f6e8c",
+      "#2e9e5b",
+      "#e6a700",
+      "#7b4fc9",
+      "#888888",
+      "#444444",
+      "#bbbbbb",
+      "#000000"
+    ],
+    "textColor": [
+      "#666666"
+    ],
+    "textColorDefault": true,
+    "gridColor": [
+      "#e5e5e5"
+    ],
+    "gridColorDefault": true,
+    "className": "",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "nt",
+    "type": "ui-notification",
+    "z": "tab1",
+    "x": 700,
+    "y": 380,
+    "name": "Peringatan",
+    "ui": "base",
+    "position": "top right",
+    "colorDefault": false,
+    "color": "#d93636",
+    "displayTime": "5",
+    "showCountdown": true,
+    "outputs": 1,
+    "allowDismiss": true,
+    "dismissText": "Tutup",
+    "raw": false,
+    "className": "",
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "t0",
+    "type": "inject",
+    "z": "tab1",
+    "x": 130,
+    "y": 300,
+    "name": "Tes AMAN",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "{\"udara\":15,\"suhu\":30,\"lembap\":70,\"risiko\":10,\"status\":\"AMAN\"}",
+    "payloadType": "str",
+    "repeat": "",
+    "once": false,
+    "wires": [
+      [
+        "js"
+      ]
+    ]
+  },
+  {
+    "id": "t1",
+    "type": "inject",
+    "z": "tab1",
+    "x": 130,
+    "y": 350,
+    "name": "Tes BAHAYA",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "payload": "{\"udara\":75,\"suhu\":31,\"lembap\":70,\"risiko\":95,\"status\":\"BAHAYA\"}",
+    "payloadType": "str",
+    "repeat": "",
+    "once": false,
+    "wires": [
+      [
+        "js"
+      ]
+    ]
+  },
+  {
+    "id": "g4",
+    "type": "ui-gauge",
+    "z": "tab1",
+    "x": 700,
+    "y": 230,
+    "name": "Kelembapan",
+    "group": "grp",
+    "order": 4,
+    "width": 3,
+    "height": 3,
+    "gtype": "gauge-34",
+    "gstyle": "needle",
+    "title": "Kelembapan",
+    "units": "%",
+    "prefix": "",
+    "suffix": "",
+    "min": 0,
+    "max": 100,
+    "segments": [
+      {
+        "from": "0",
+        "color": "#0f6e8c"
+      }
+    ],
+    "sizeThickness": 16,
+    "sizeGap": 4,
+    "sizeKeyThickness": 8,
+    "styleRounded": true,
+    "styleGlow": false,
+    "className": "",
+    "wires": []
+  }
+]
