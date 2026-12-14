@@ -10,8 +10,7 @@ const char* TOPIK     = "peringatan-dini/kelompok1/data"; // ganti agar unik
 
 const int PIN_UDARA = 34;  // MQ-135 (AO lewat pembagi tegangan)
 const int PIN_DHT = 4;     // DATA DHT22
-const int BUZZER = 14;     // lewat transistor
-const int LED_HIJAU = 25, LED_KUNING = 26, LED_MERAH = 27; // opsional
+const int BUZZER = 26;     // HIGH = bunyi
 DHT dht(PIN_DHT, DHT22);
 const unsigned long PEMANASAN_MS = 30000;
 
@@ -60,18 +59,18 @@ void jagaKoneksi() {
   Serial.println(mqtt.connect(id.c_str()) ? "MQTT terhubung" : "MQTT gagal");
 }
 
+// BAHAYA: beep cepat, WASPADA: beep pendek tiap 3 detik
 void aturAlarm() {
-  digitalWrite(LED_HIJAU, status == "AMAN");
-  digitalWrite(LED_KUNING, status == "WASPADA" || status == "PEMANASAN");
-  digitalWrite(LED_MERAH, status == "BAHAYA");
-  digitalWrite(BUZZER, status == "BAHAYA" && (millis() / 300) % 2);
+  bool bunyi = false;
+  if (status == "BAHAYA") bunyi = (millis() / 300) % 2;
+  else if (status == "WASPADA") bunyi = millis() % 3000 < 100;
+  digitalWrite(BUZZER, bunyi);
 }
 
 void setup() {
   Serial.begin(115200);
   dht.begin();
-  pinMode(LED_HIJAU, OUTPUT); pinMode(LED_KUNING, OUTPUT);
-  pinMode(LED_MERAH, OUTPUT); pinMode(BUZZER, OUTPUT);
+  pinMode(BUZZER, OUTPUT);
   WiFi.begin(WIFI_SSID, WIFI_PASS);
   mqtt.setServer(MQTT_HOST, 1883);
 }

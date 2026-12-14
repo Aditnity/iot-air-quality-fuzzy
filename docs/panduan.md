@@ -1,21 +1,15 @@
 # Panduan
 
 ## Komponen
-ESP32 DevKit V1, DHT22, MQ-135, buzzer aktif 5V, transistor NPN (BC547/2N2222),
-resistor 1k, 10k, 20k, breadboard, jumper. LED (GPIO25/26/27, resistor 220) opsional.
+ESP32 DevKit V1, DHT22, MQ-135, buzzer aktif 5V, resistor 1k dan 2.2k, breadboard, jumper.
 
 ## Rangkaian
 | Dari | Ke |
 |---|---|
-| DHT22 VCC / DATA / GND | 3V3 / GPIO4 / GND |
 | MQ-135 VCC / GND | VIN (5V) / GND |
-| MQ-135 AO | 10k -> GPIO34 -> 20k -> GND |
-| GPIO14 | 1k -> basis transistor |
-| Emitor | GND |
-| Kolektor | kaki (-) buzzer |
-| Buzzer (+) | VIN (5V) |
-
-DHT22 4 kaki tanpa modul: tambahkan resistor 10k antara DATA dan 3V3.
+| MQ-135 A0 | 1k -> GPIO34 -> 2.2k -> GND |
+| DHT22 VCC / DATA / GND | 3V3 / GPIO4 / GND |
+| Buzzer (+) / (-) | GPIO26 / GND |
 
 ## Logika Fuzzy
 | Himpunan | Udara (% ADC) | Suhu (C) |
