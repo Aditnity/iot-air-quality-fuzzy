@@ -4,8 +4,8 @@
 #include <DHT.h>
 
 // ===== SESUAIKAN =====
-const char* WIFI_SSID = "iPhone 69";
-const char* WIFI_PASS = "aditsonya6000";
+const char* WIFI_SSID = "X";
+const char* WIFI_PASS = "X";
 const char* MQTT_HOST = "broker.hivemq.com";
 const char* TOPIK     = "detekteksi-asap-dan-gas-berbahaya"; // ganti agar unik
 
