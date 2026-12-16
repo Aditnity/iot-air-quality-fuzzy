@@ -73,7 +73,7 @@
     "x": 120,
     "y": 200,
     "name": "Data ESP32",
-    "topic": "peringatan-dini/kelompok1/data",
+    "topic": "detekteksi-asap-dan-gas-berbahaya",
     "qos": "0",
     "datatype": "utf8",
     "broker": "brk",
@@ -107,7 +107,7 @@
     "x": 450,
     "y": 200,
     "name": "Pisahkan data",
-    "func": "const d = msg.payload;\nconst bahayaBaru = d.status === \"BAHAYA\" && context.get(\"s\") !== \"BAHAYA\";\ncontext.set(\"s\", d.status);\nreturn [\n  { payload: d.udara },\n  { payload: d.suhu },\n  { payload: d.risiko },\n  { payload: d.status },\n  [ { topic: \"Udara\", payload: d.udara }, { topic: \"Suhu\", payload: d.suhu } ],\n  bahayaBaru ? { payload: \"BAHAYA! Periksa sumber gas/asap dan buka ventilasi.\" } : null,\n  { payload: d.lembap }\n];",
+    "func": "const d = msg.payload;\nconst bahayaBaru = d.status === \"BAHAYA\" && context.get(\"s\") !== \"BAHAYA\";\ncontext.set(\"s\", d.status);\nreturn [\n  { payload: d.udara },\n  { payload: d.suhu },\n  { payload: d.risiko },\n  { topic: \"data\", payload: d },\n  [ { topic: \"Udara\", payload: d.udara }, { topic: \"Suhu\", payload: d.suhu } ],\n  bahayaBaru ? { payload: \"BAHAYA! Periksa sumber gas/asap dan buka ventilasi.\" } : null,\n  { payload: d.lembap }\n];",
     "outputs": 7,
     "wires": [
       [
@@ -120,7 +120,7 @@
         "g3"
       ],
       [
-        "st"
+        "pn"
       ],
       [
         "ch"
@@ -257,22 +257,6 @@
     "wires": []
   },
   {
-    "id": "st",
-    "type": "ui-text",
-    "z": "tab1",
-    "x": 700,
-    "y": 260,
-    "name": "Status",
-    "group": "grp",
-    "order": 5,
-    "width": 12,
-    "height": 1,
-    "label": "Status",
-    "format": "{{msg.payload}}",
-    "layout": "row-spread",
-    "wires": []
-  },
-  {
     "id": "ch",
     "type": "ui-chart",
     "z": "tab1",
@@ -361,7 +345,7 @@
         "p": "payload"
       }
     ],
-    "payload": "{\"udara\":15,\"suhu\":30,\"lembap\":70,\"risiko\":10,\"status\":\"AMAN\"}",
+    "payload": "{\"udara\":15,\"suhu\":30,\"lembap\":70,\"risiko\":10,\"mute\":false,\"status\":\"AMAN\"}",
     "payloadType": "str",
     "repeat": "",
     "once": false,
@@ -383,7 +367,7 @@
         "p": "payload"
       }
     ],
-    "payload": "{\"udara\":75,\"suhu\":31,\"lembap\":70,\"risiko\":95,\"status\":\"BAHAYA\"}",
+    "payload": "{\"udara\":75,\"suhu\":31,\"lembap\":70,\"risiko\":95,\"mute\":false,\"status\":\"BAHAYA\"}",
     "payloadType": "str",
     "repeat": "",
     "once": false,
@@ -425,5 +409,65 @@
     "styleGlow": false,
     "className": "",
     "wires": []
+  },
+  {
+    "id": "pn",
+    "type": "function",
+    "z": "tab1",
+    "name": "Gabung status",
+    "func": "let s = context.get(\"s\") || { status: \"-\", online: false, waktu: \"-\", mute: false };\nif (msg.topic === \"data\") {\n  s.status = msg.payload.status;\n  s.mute = !!msg.payload.mute;\n  s.waktu = new Date().toLocaleTimeString(\"id-ID\");\n  s.online = true;\n} else {\n  s.online = String(msg.payload).trim() === \"online\";\n}\ncontext.set(\"s\", s);\nreturn { payload: s };",
+    "outputs": 1,
+    "x": 450,
+    "y": 300,
+    "wires": [
+      [
+        "pu"
+      ]
+    ]
+  },
+  {
+    "id": "pu",
+    "type": "ui-template",
+    "z": "tab1",
+    "group": "grp",
+    "page": "",
+    "ui": "",
+    "name": "Panel Status",
+    "order": 4,
+    "width": 12,
+    "height": 3,
+    "head": "",
+    "format": "<template>\n  <div :style=\"{background: warna, color: '#fff', padding: '14px', borderRadius: '8px', textAlign: 'center'}\">\n    <div style=\"font-size: 2em; font-weight: bold\">{{ s.status }}</div>\n    <div>ESP32: {{ s.online ? 'ONLINE' : 'OFFLINE' }} | Terakhir diperbarui: {{ s.waktu }}</div>\n    <div v-if=\"s.mute\">Buzzer dibisukan sementara</div>\n  </div>\n</template>\n<script>\nexport default {\n  computed: {\n    s() { return (this.msg && this.msg.payload) || { status: '-', online: false, waktu: '-', mute: false } },\n    warna() {\n      if (!this.s.online) return '#777777'\n      return ({ AMAN: '#2e9e5b', WASPADA: '#e6a700', BAHAYA: '#d93636', PEMANASAN: '#0f6e8c' })[this.s.status] || '#777777'\n    }\n  }\n}\n</script>",
+    "storeOutMessages": true,
+    "passthru": true,
+    "resendOnRefresh": true,
+    "templateScope": "local",
+    "className": "",
+    "x": 700,
+    "y": 260,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "in2",
+    "type": "mqtt in",
+    "z": "tab1",
+    "name": "Status ESP32",
+    "topic": "detekteksi-asap-dan-gas-berbahaya/status",
+    "qos": "0",
+    "datatype": "utf8",
+    "broker": "brk",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 120,
+    "y": 300,
+    "wires": [
+      [
+        "pn"
+      ]
+    ]
   }
 ]
